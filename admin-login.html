@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login | ALMIRAH</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Outfit', sans-serif; background: #faf8f5; min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+        .login-container { width: 100%; max-width: 420px; padding: 40px; }
+        .login-header { text-align: center; margin-bottom: 40px; }
+        .login-header h1 { font-family: 'Cormorant Garamond', serif; font-size: 48px; font-weight: 600; letter-spacing: 4px; margin-bottom: 10px; }
+        .login-header h1 span { color: #d4a574; }
+        .login-header p { color: #666; }
+        .login-card { background: white; border-radius: 16px; padding: 40px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+        .login-card h2 { font-size: 24px; font-weight: 600; margin-bottom: 8px; text-align: center; }
+        .login-card > p { color: #666; text-align: center; margin-bottom: 32px; font-size: 14px; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; font-size: 14px; font-weight: 500; margin-bottom: 8px; color: #555; }
+        .form-group input { width: 100%; padding: 14px 16px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 14px; font-family: inherit; transition: all 0.2s; }
+        .form-group input:focus { outline: none; border-color: #d4a574; }
+        .form-group .error { border-color: #e74c3c; }
+        .error-message { color: #e74c3c; font-size: 13px; margin-top: 8px; display: none; }
+        .error-message.show { display: block; }
+        .login-btn { width: 100%; padding: 16px; background: #8b5a2b; color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.2s; margin-top: 8px; }
+        .login-btn:hover { background: #7a4f26; }
+        .login-btn:disabled { background: #ccc; cursor: not-allowed; }
+        .back-link { display: block; text-align: center; margin-top: 24px; color: #666; text-decoration: none; font-size: 14px; }
+        .back-link:hover { color: #8b5a2b; }
+        .forgot-password { display: block; text-align: right; font-size: 13px; color: #d4a574; text-decoration: none; margin-top: -12px; margin-bottom: 20px; }
+        .forgot-password:hover { text-decoration: underline; }
+        .attempts-warning { background: #fff3cd; color: #856404; padding: 12px 16px; border-radius: 8px; font-size: 13px; margin-bottom: 20px; text-align: center; display: none; }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-header">
+            <h1>A<span>L</span>M<span>I</span>R<span>A</span>H</h1>
+            <p>Elegant Fashion</p>
+        </div>
+        
+        <div class="login-card">
+            <h2>Admin Login</h2>
+            <p>Enter your credentials to access the admin panel</p>
+            
+            <div class="attempts-warning" id="attemptsWarning">
+                Too many failed attempts. Please wait <span id="countdown">30</span> seconds.
+            </div>
+            
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" placeholder="Enter username" required autocomplete="username">
+                    <div class="error-message" id="usernameError">Invalid username</div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" placeholder="Enter password" required autocomplete="current-password">
+                    <div class="error-message" id="passwordError">Invalid password</div>
+                </div>
+                
+                <a href="#" class="forgot-password">Forgot Password?</a>
+                
+                <button type="submit" class="login-btn" id="loginBtn">Sign In</button>
+            </form>
+            
+        <a href="index.html" class="back-link">Back to Website</a>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-storage.js"></script>
+    <script src="js/firebase-init.js"></script>
+
+    <script>
+        const VALID_USERNAME = 'anmol';
+        const VALID_PASSWORD = 'almirah';
+        const LOCKOUT_DURATION = 30000;
+        const MAX_ATTEMPTS = 5;
+        
+        let attempts = 0;
+        let lockoutEnd = 0;
+        
+        function handleLogin(e) {
+            e.preventDefault();
+            
+            const now = Date.now();
+            if (now < lockoutEnd) {
+                return;
+            }
+            
+            const username = document.getElementById('username').value.trim().toLowerCase();
+            const password = document.getElementById('password').value;
+            const loginBtn = document.getElementById('loginBtn');
+            const usernameInput = document.getElementById('username');
+            const passwordInput = document.getElementById('password');
+            const usernameError = document.getElementById('usernameError');
+            const passwordError = document.getElementById('passwordError');
+            const attemptsWarning = document.getElementById('attemptsWarning');
+            
+            usernameInput.classList.remove('error');
+            passwordInput.classList.remove('error');
+            usernameError.classList.remove('show');
+            passwordError.classList.remove('show');
+            
+            if (username === VALID_USERNAME && password === VALID_PASSWORD) {
+                const session = {
+                    expires: Date.now() + 24 * 60 * 60 * 1000,
+                    username: username
+                };
+                localStorage.setItem('almirah_admin_session', JSON.stringify(session));
+                
+                const localData = localStorage.getItem('almirah_data');
+                if (localData) {
+                    migrateLocalToCloud().then(() => {
+                        window.location.href = 'admin.html';
+                    }).catch(() => {
+                        window.location.href = 'admin.html';
+                    });
+                } else {
+                    window.location.href = 'admin.html';
+                }
+                return;
+            }
+            
+            attempts++;
+            
+            if (attempts >= MAX_ATTEMPTS) {
+                lockoutEnd = now + LOCKOUT_DURATION;
+                startLockout();
+                return;
+            }
+            
+            if (username !== VALID_USERNAME) {
+                usernameInput.classList.add('error');
+                usernameError.classList.add('show');
+            } else if (password !== VALID_PASSWORD) {
+                passwordInput.classList.add('error');
+                passwordError.classList.add('show');
+            }
+            
+            const remaining = MAX_ATTEMPTS - attempts;
+            if (remaining <= 2) {
+                attemptsWarning.style.display = 'block';
+                attemptsWarning.innerHTML = `${remaining} attempt${remaining > 1 ? 's' : ''} remaining. After ${MAX_ATTEMPTS} failed attempts, you'll be locked out for 30 seconds.`;
+            }
+        }
+        
+        function startLockout() {
+            const attemptsWarning = document.getElementById('attemptsWarning');
+            const countdown = document.getElementById('countdown');
+            const loginBtn = document.getElementById('loginBtn');
+            
+            attemptsWarning.style.display = 'block';
+            attemptsWarning.innerHTML = 'Too many failed attempts. Please wait <span id="countdown">30</span> seconds.';
+            loginBtn.disabled = true;
+            
+            let seconds = 30;
+            const updateCountdown = () => {
+                countdown = document.getElementById('countdown');
+                if (countdown) countdown.textContent = seconds;
+                if (seconds <= 0) {
+                    attemptsWarning.style.display = 'none';
+                    loginBtn.disabled = false;
+                    attempts = 0;
+                    return;
+                }
+                seconds--;
+                setTimeout(updateCountdown, 1000);
+            };
+            updateCountdown();
+        }
+        
+        const session = localStorage.getItem('almirah_admin_session');
+        if (session) {
+            try {
+                const parsed = JSON.parse(session);
+                if (parsed.expires > Date.now()) {
+                    window.location.href = 'admin.html';
+                } else {
+                    localStorage.removeItem('almirah_admin_session');
+                }
+            } catch (e) {
+                localStorage.removeItem('almirah_admin_session');
+            }
+        }
+    </script>
+</body>
+</html>

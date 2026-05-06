@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ALMIRAH | Elegant Fashion</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👗</text></svg>">
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-storage.js"></script>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="#home" class="logo" id="navLogo">A<span>L</span>M<span>I</span>R<span>A</span>H</a>
+            <ul class="nav-links">
+                <li><a href="#home" class="active">Home</a></li>
+                <li><a href="#collections">Collections</a></li>
+                <li><a href="#products">Shop</a></li>
+                <li><a href="#about">About</a></li>
+            </ul>
+            <div class="nav-icons">
+                <button class="icon-btn" aria-label="Search">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                </button>
+                <button class="icon-btn" aria-label="Wishlist">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+                </button>
+                <a href="checkout.html" class="icon-btn cart-btn" aria-label="Cart">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+                    <span class="cart-count" id="cartCount">0</span>
+                </a>
+                <button class="mobile-menu-btn" aria-label="Menu">
+                    <span></span><span></span><span></span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <section id="home" class="hero">
+        <div class="hero-content">
+            <span class="hero-subtitle" id="heroCollection">New Collection 2026</span>
+            <h1 class="hero-title" id="heroTitle">Timeless<br><em>Elegance</em></h1>
+            <p class="hero-desc" id="heroDescription">Discover our curated collection of premium ethnic wear, designed for the modern individual who values tradition and sophistication.</p>
+            <div class="hero-actions">
+                <a href="#products" class="btn btn-primary">Shop Now</a>
+                <a href="#collections" class="btn btn-outline">View Lookbook</a>
+            </div>
+        </div>
+        <div class="hero-visual">
+            <div class="hero-image-wrapper">
+                <div class="hero-circle"></div>
+                <div class="hero-img">
+                    <img src="" alt="Fashion Model" class="hero-main-img" id="heroImage" style="display: none;" onerror="this.style.display='none'; document.getElementById('heroPlaceholder').style.display='flex';">
+                    <div class="img-placeholder" id="heroPlaceholder">
+                        <svg width="120" height="120" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+                        <span>Add hero image in Admin Panel</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="hero-scroll"><span>Scroll</span><div class="scroll-line"></div></div>
+    </section>
+
+    <section class="promo-bar">
+        <div class="promo-container" id="promoContainer">
+            <div class="promo-item"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg><span>Free Shipping</span></div>
+            <div class="promo-item"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg><span>Easy Returns</span></div>
+            <div class="promo-item"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg><span>Secure Payment</span></div>
+            <div class="promo-item"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg><span>24/7 Support</span></div>
+        </div>
+    </section>
+
+    <section id="collections" class="collections">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">Curated For You</span>
+                <h2 class="section-title">Shop By Category</h2>
+            </div>
+            <div class="category-grid" id="categoryGrid"></div>
+        </div>
+    </section>
+
+    <section id="products" class="products">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">New Arrivals</span>
+                <h2 class="section-title">Trending Now</h2>
+            </div>
+            <div class="products-filter">
+                <button class="filter-btn active" data-filter="all">All</button>
+                <div id="categoryFilters"></div>
+            </div>
+            <div class="products-grid" id="productsGrid"></div>
+            <div class="products-cta" id="productsCta" style="display: none;">
+                <a href="#" class="btn btn-outline">View All Products</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="featured">
+        <div class="featured-container">
+            <div class="featured-content">
+                <span class="featured-tag" id="featuredTag">Limited Edition</span>
+                <h2 id="featuredTitle">The Festive Collection</h2>
+                <p id="featuredDescription">Handcrafted pieces that celebrate tradition with a contemporary twist.</p>
+                <a href="#products" class="btn btn-primary">Shop Festive</a>
+            </div>
+            <div class="featured-visual">
+                <div class="featured-circle"></div>
+                <div class="featured-img">
+                    <img src="" alt="Festive Collection" class="featured-main-img" id="featuredImage" style="display: none;" onerror="this.style.display='none'; document.getElementById('featuredPlaceholder').style.display='flex';">
+                    <div class="featured-placeholder" id="featuredPlaceholder">
+                        <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+                        <span>Add featured image</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="about" class="about">
+        <div class="container">
+            <div class="about-grid">
+                <div class="about-images">
+                    <div class="about-img-main">
+                        <img src="" alt="About" class="about-main-img" id="aboutImage" style="display: none;" onerror="this.style.display='none'; document.getElementById('aboutPlaceholder').style.display='flex';">
+                        <div class="about-placeholder" id="aboutPlaceholder">
+                            <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+                        </div>
+                    </div>
+                    <div class="about-img-secondary" id="aboutSecondary">
+                        <img src="" alt="About" class="about-secondary-img" id="aboutSecondaryImage" style="display: none;" onerror="this.style.display='none'; document.getElementById('aboutSecondaryPlaceholder').style.display='flex';">
+                        <div class="about-placeholder small" id="aboutSecondaryPlaceholder">
+                            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+                        </div>
+                    </div>
+                </div>
+                <div class="about-content">
+                    <span class="section-tag">Our Story</span>
+                    <h2 class="section-title" id="aboutTitle">Crafted With Passion</h2>
+                    <p id="aboutDesc1">At ALMIRAH, we believe that every piece of clothing should be a work of art.</p>
+                    <p id="aboutDesc2">Each piece is carefully curated, featuring premium fabrics, intricate embroidery, and timeless designs.</p>
+                    <div class="about-features">
+                        <div class="feature">
+                            <span class="feature-number" id="stat1Num">100%</span>
+                            <span class="feature-text" id="stat1Label">Premium Fabrics</span>
+                        </div>
+                        <div class="feature">
+                            <span class="feature-number" id="stat2Num">50+</span>
+                            <span class="feature-text" id="stat2Label">Unique Designs</span>
+                        </div>
+                        <div class="feature">
+                            <span class="feature-number" id="stat3Num">500+</span>
+                            <span class="feature-text" id="stat3Label">Happy Customers</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="testimonials">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">What People Say</span>
+                <h2 class="section-title">Customer Love</h2>
+            </div>
+            <div class="testimonials-grid" id="testimonialsGrid"></div>
+        </div>
+    </section>
+
+    <section class="newsletter">
+        <div class="newsletter-container">
+            <div class="newsletter-content">
+                <h2 id="newsletterTitle">Join The ALMIRAH Family</h2>
+                <p id="newsletterDesc">Subscribe for exclusive offers and new arrivals delivered straight to your inbox.</p>
+                <form class="newsletter-form" id="newsletterForm">
+                    <input type="email" placeholder="Enter your email address" required>
+                    <button type="submit" class="btn btn-primary">Subscribe</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <a href="#home" class="logo" id="footerLogo">A<span>L</span>M<span>I</span>R<span>A</span>H</a>
+                    <p id="footerDescription">Redefining ethnic fashion with modern elegance.</p>
+                    <div class="social-links">
+                        <a href="#" aria-label="Instagram"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg></a>
+                        <a href="#" aria-label="Facebook"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path></svg></a>
+                        <a href="#" aria-label="Twitter"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M23 3a10.9 10.9 0 0 1-3.14 1.53 4.48 4.48 0 0 0-7.86 3v1A10.66 10.66 0 0 1 3 4s-4 9 5 13a11.64 11.64 0 0 1-7 2c9 5 20 0 20-11.5a4.5 4.5 0 0 0-.08-.83A7.72 7.72 0 0 0 23 3z"></path></svg></a>
+                    </div>
+                </div>
+                <div class="footer-links">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="#home">Home</a></li>
+                        <li><a href="#collections">Collections</a></li>
+                        <li><a href="#products">Shop</a></li>
+                        <li><a href="#about">About Us</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h4>Categories</h4>
+                    <ul id="footerCategories"></ul>
+                </div>
+                <div class="footer-contact">
+                    <h4>Get In Touch</h4>
+                    <ul id="footerContact">
+                        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg><span id="footerEmail">info@almirah.com</span></li>
+                        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg><span id="footerPhone">+1 (555) 123-4567</span></li>
+                        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg><span id="footerLocation">New York, USA</span></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 <span id="footerBrand">ALMIRAH</span>. All rights reserved.</p>
+                <div class="payment-methods"><span>Secure Payments:</span><div class="payment-icons"><span>Visa</span><span>Mastercard</span><span>Amex</span><span>PayPal</span></div></div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        let siteData = {
+            brand: { name: 'ALMIRAH', tagline: 'Elegant Fashion', description: '' },
+            hero: { collection: 'New Collection 2026', title: 'Timeless', titleAccent: 'Elegance', description: 'Discover our curated collection of premium ethnic wear.' },
+            featured: { tag: 'Limited Edition', title: 'The Festive Collection', description: 'Handcrafted pieces that celebrate tradition.' },
+            about: { title: 'Crafted With Passion', desc1: 'At ALMIRAH, we believe that every piece of clothing should be a work of art.', desc2: 'Each piece is carefully curated with premium fabrics.', stat1: { num: '100%', label: 'Premium Fabrics' }, stat2: { num: '50+', label: 'Unique Designs' }, stat3: { num: '500+', label: 'Happy Customers' } },
+            colors: { primary: '#8b5a2b', accent: '#d4a574', bg: '#faf8f5' },
+            contact: { email: 'info@almirah.com', phone: '+1 (555) 123-4567', location: 'New York, USA' },
+            promo: [
+                { icon: 'truck', text: 'Free Shipping' },
+                { icon: 'refresh', text: 'Easy Returns' },
+                { icon: 'shield', text: 'Secure Payment' },
+                { icon: 'chat', text: '24/7 Support' }
+            ],
+            products: [
+                { id: '1', name: 'Embroidered Kurta Set', category: 'Ethnic Wear', categoryKey: 'ethnic', price: '85', originalPrice: '120', badge: 'New', imageKey: null },
+                { id: '2', name: 'Premium Blazer Set', category: 'Formal', categoryKey: 'formal', price: '150', originalPrice: '', badge: '', imageKey: null },
+                { id: '3', name: 'Silk Sherwani', category: 'Ethnic Wear', categoryKey: 'ethnic', price: '180', originalPrice: '250', badge: 'Sale', imageKey: null },
+                { id: '4', name: 'Linen Shirt', category: 'Casual', categoryKey: 'casual', price: '35', originalPrice: '', badge: '', imageKey: null },
+                { id: '5', name: 'Chikankari Lawn', category: 'Ethnic Wear', categoryKey: 'ethnic', price: '65', originalPrice: '', badge: 'New', imageKey: null },
+                { id: '6', name: 'Cotton Kurti', category: 'Casual', categoryKey: 'casual', price: '28', originalPrice: '', badge: '', imageKey: null }
+            ],
+            categories: [
+                { id: '1', name: 'Ethnic Wear', categoryKey: 'ethnic', count: 24, color: '#d4a574' },
+                { id: '2', name: 'Formal', categoryKey: 'formal', count: 18, color: '#2c3e50' },
+                { id: '3', name: 'Casual', categoryKey: 'casual', count: 32, color: '#e8d5b7' },
+                { id: '4', name: 'Festive', categoryKey: 'festive', count: 15, color: '#8b4557' },
+                { id: '5', name: 'Accessories', categoryKey: 'accessories', count: 21, color: '#1a1a2e' }
+            ],
+            testimonials: [
+                { id: '1', name: 'Sarah Johnson', location: 'New York, USA', text: 'Absolutely stunning collection! Quality exceeded my expectations.', avatar: 'S', featured: false },
+                { id: '2', name: 'Michael Chen', location: 'Los Angeles, USA', text: 'The blazer I got for my event was absolutely perfect! Everyone complimented the design.', avatar: 'M', featured: true },
+                { id: '3', name: 'Emily Davis', location: 'Chicago, USA', text: 'Fast delivery, beautiful packaging!', avatar: 'E', featured: false }
+            ],
+            images: {}
+        };
+
+        async function loadData() {
+            try {
+                const cloudData = await loadSiteData();
+                if (cloudData) {
+                    siteData = { ...siteData, ...cloudData };
+                }
+            } catch (e) {
+                console.log('Using default site data');
+            }
+            applyData();
+        }
+
+        function applyData() {
+            document.documentElement.style.setProperty('--primary', siteData.colors.primary);
+            document.documentElement.style.setProperty('--accent', siteData.colors.accent);
+            document.documentElement.style.setProperty('--cream', siteData.colors.bg);
+
+            const brandName = siteData.brand.name.split('').map((c, i) => i % 2 === 0 ? c : `<span style="color: ${siteData.colors.accent}">${c}</span>`).join('');
+            document.getElementById('navLogo').innerHTML = brandName;
+            document.getElementById('footerLogo').innerHTML = brandName;
+            document.getElementById('footerBrand').textContent = siteData.brand.name;
+            document.getElementById('footerDescription').textContent = siteData.brand.description || siteData.brand.tagline;
+
+            document.getElementById('heroCollection').textContent = siteData.hero.collection;
+            document.getElementById('heroTitle').innerHTML = `${siteData.hero.title}<br><em>${siteData.hero.titleAccent}</em>`;
+            document.getElementById('heroDescription').textContent = siteData.hero.description;
+
+            if (siteData.images['hero']) {
+                document.getElementById('heroImage').src = siteData.images['hero'];
+                document.getElementById('heroImage').style.display = 'block';
+                document.getElementById('heroPlaceholder').style.display = 'none';
+            }
+
+            document.getElementById('featuredTag').textContent = siteData.featured.tag;
+            document.getElementById('featuredTitle').textContent = siteData.featured.title;
+            document.getElementById('featuredDescription').textContent = siteData.featured.description;
+            if (siteData.images['featured']) {
+                document.getElementById('featuredImage').src = siteData.images['featured'];
+                document.getElementById('featuredImage').style.display = 'block';
+                document.getElementById('featuredPlaceholder').style.display = 'none';
+            }
+
+            document.getElementById('aboutTitle').textContent = siteData.about.title;
+            document.getElementById('aboutDesc1').textContent = siteData.about.desc1;
+            document.getElementById('aboutDesc2').textContent = siteData.about.desc2;
+            document.getElementById('stat1Num').textContent = siteData.about.stat1.num;
+            document.getElementById('stat1Label').textContent = siteData.about.stat1.label;
+            document.getElementById('stat2Num').textContent = siteData.about.stat2.num;
+            document.getElementById('stat2Label').textContent = siteData.about.stat2.label;
+            document.getElementById('stat3Num').textContent = siteData.about.stat3.num;
+            document.getElementById('stat3Label').textContent = siteData.about.stat3.label;
+
+            if (siteData.images['about']) {
+                document.getElementById('aboutImage').src = siteData.images['about'];
+                document.getElementById('aboutImage').style.display = 'block';
+                document.getElementById('aboutPlaceholder').style.display = 'none';
+            }
+            if (siteData.images['aboutSecondary']) {
+                document.getElementById('aboutSecondaryImage').src = siteData.images['aboutSecondary'];
+                document.getElementById('aboutSecondaryImage').style.display = 'block';
+                document.getElementById('aboutSecondaryPlaceholder').style.display = 'none';
+            }
+
+            document.getElementById('footerEmail').textContent = siteData.contact.email;
+            document.getElementById('footerPhone').textContent = siteData.contact.phone;
+            document.getElementById('footerLocation').textContent = siteData.contact.location;
+
+            renderCategories();
+            renderCategoryFilters();
+            renderProducts();
+            renderTestimonials();
+            renderPromo();
+        }
+
+        function renderCategories() {
+            const grid = document.getElementById('categoryGrid');
+            grid.innerHTML = siteData.categories.map((c, i) => `
+                <div class="category-card ${i === 0 ? 'large' : ''}" onclick="filterByCategory('${c.categoryKey || c.name.toLowerCase().replace(/\s+/g, '')}')" style="cursor: pointer;">
+                    ${siteData.images['category_' + c.id] ? 
+                        `<img src="${siteData.images['category_' + c.id]}" alt="${c.name}" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;">` : 
+                        `<div style="position: absolute; inset: 0; background: ${c.color};"></div>`
+                    }
+                    <div class="category-overlay"></div>
+                    <div class="category-content">
+                        <span class="category-count">${c.count} Items</span>
+                        <h3>${c.name}</h3>
+                        <span class="category-link">Explore <span>→</span></span>
+                    </div>
+                </div>
+            `).join('');
+
+            const footerCat = document.getElementById('footerCategories');
+            footerCat.innerHTML = siteData.categories.slice(0, 4).map(c => `<li><a href="#products" onclick="filterByCategory('${c.categoryKey || c.name.toLowerCase().replace(/\s+/g, '')}')">${c.name}</a></li>`).join('');
+        }
+
+        function renderCategoryFilters() {
+            const container = document.getElementById('categoryFilters');
+            container.innerHTML = siteData.categories.map(c => 
+                `<button class="filter-btn" data-filter="${c.categoryKey || c.name.toLowerCase().replace(/\s+/g, '')}">${c.name}</button>`
+            ).join('');
+            
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    const filter = this.dataset.filter;
+                    filterProducts(filter);
+                });
+            });
+        }
+
+        function filterByCategory(category) {
+            document.querySelector('.filter-btn[data-filter="all"]')?.classList.remove('active');
+            siteData.categories.forEach(c => {
+                const key = c.categoryKey || c.name.toLowerCase().replace(/\s+/g, '');
+                document.querySelector(`.filter-btn[data-filter="${key}"]`)?.classList.remove('active');
+            });
+            const btn = document.querySelector(`.filter-btn[data-filter="${category}"]`);
+            if (btn) btn.classList.add('active');
+            
+            filterProducts(category);
+            
+            document.getElementById('products').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function filterProducts(filter) {
+            document.querySelectorAll('.product-card').forEach(card => {
+                card.style.display = filter === 'all' || card.dataset.category === filter ? 'block' : 'none';
+            });
+        }
+
+        function renderProducts() {
+            const grid = document.getElementById('productsGrid');
+            if (siteData.products.length === 0) {
+                grid.innerHTML = '<div class="empty-state" style="grid-column: 1/-1;"><h3>No Products</h3><p>Add products in the Admin Panel</p></div>';
+                document.getElementById('productsCta').style.display = 'none';
+                return;
+            }
+
+            grid.innerHTML = siteData.products.map(p => `
+                <div class="product-card" data-id="${p.id}" data-category="${p.categoryKey || p.category.toLowerCase().replace(/\s+/g, '')}">
+                    <div class="product-image">
+                        ${siteData.images[p.imageKey] ? 
+                            `<img src="${siteData.images[p.imageKey]}" alt="${p.name}" class="product-img">` :
+                            `<div class="product-img-placeholder"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg></div>`
+                        }
+                        <div class="product-overlay"><button class="quick-view">Quick View</button></div>
+                        ${p.badge ? `<span class="product-badge ${p.badge.toLowerCase()}">${p.badge}</span>` : ''}
+                        <button class="wishlist-btn">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+                        </button>
+                    </div>
+                    <div class="product-info">
+                        <span class="product-category">${p.category}</span>
+                        <h3 class="product-name">${p.name}</h3>
+                        <div class="product-price">
+                            <span class="price">$${p.price}</span>
+                            ${p.originalPrice ? `<span class="original-price">$${p.originalPrice}</span>` : ''}
+                        </div>
+                        <button class="add-to-cart">Add to Cart</button>
+                    </div>
+                </div>
+            `).join('');
+
+            if (siteData.products.length > 6) {
+                document.getElementById('productsCta').style.display = 'block';
+            }
+
+            attachProductListeners();
+        }
+
+        function renderTestimonials() {
+            const grid = document.getElementById('testimonialsGrid');
+            grid.innerHTML = siteData.testimonials.map(t => `
+                <div class="testimonial-card ${t.featured ? 'featured-testimonial' : ''}">
+                    <div class="testimonial-stars">${Array(5).fill('<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>').join('')}</div>
+                    <p class="testimonial-text">"${t.text}"</p>
+                    <div class="testimonial-author">
+                        <div class="author-avatar">${t.avatar}</div>
+                        <div class="author-info"><span class="author-name">${t.name}</span><span class="author-location">${t.location}</span></div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderPromo() {
+            const container = document.getElementById('promoContainer');
+            const icons = {
+                truck: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>',
+                refresh: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>',
+                shield: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>',
+                chat: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>'
+            };
+            
+            container.innerHTML = siteData.promo.map(p => `
+                <div class="promo-item">${icons[p.icon] || icons.shield}<span>${p.text}</span></div>
+            `).join('');
+        }
+
+        function attachProductListeners() {
+            document.querySelectorAll('.add-to-cart').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const card = this.closest('.product-card');
+                    const productId = card.getAttribute('data-id') || Date.now().toString();
+                    const productCategory = card.getAttribute('data-category') || 'Unknown';
+                    const productName = card.querySelector('.product-name')?.textContent || 'Product';
+                    const productPrice = card.querySelector('.price')?.textContent.replace('$', '') || '0';
+                    
+                    let cart = JSON.parse(localStorage.getItem('almirah_cart')) || [];
+                    cart.push({ id: productId, name: productName, category: productCategory, price: productPrice, quantity: 1 });
+                    localStorage.setItem('almirah_cart', JSON.stringify(cart));
+                    
+                    updateCartCountDisplay();
+                    const original = this.textContent;
+                    this.textContent = 'Added!';
+                    this.style.background = '#8b5a2b';
+                    this.style.color = 'white';
+                    setTimeout(() => { this.textContent = original; this.style.background = ''; this.style.color = ''; }, 1500);
+                });
+            });
+
+            document.querySelectorAll('.wishlist-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const svg = this.querySelector('svg');
+                    svg.setAttribute('fill', svg.getAttribute('fill') === 'currentColor' ? 'none' : 'currentColor');
+                    if (svg.getAttribute('fill') === 'currentColor') { this.style.background = '#c9a9a6'; this.style.color = 'white'; }
+                    else { this.style.background = 'white'; this.style.color = ''; }
+                });
+            });
+        }
+
+        // Navbar scroll
+        window.addEventListener('scroll', () => {
+            document.querySelector('.navbar').classList.toggle('scrolled', window.scrollY > 50);
+        });
+
+        // Mobile menu
+        document.querySelector('.mobile-menu-btn').addEventListener('click', function() {
+            this.classList.toggle('active');
+            document.querySelector('.nav-links').classList.toggle('active');
+        });
+
+        // All filter button
+        document.querySelector('.filter-btn[data-filter="all"]').addEventListener('click', function() {
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            filterProducts('all');
+        });
+
+        // Smooth scroll
+        document.querySelectorAll('a[href^="#"]').forEach(a => {
+            a.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) target.scrollIntoView({ behavior: 'smooth' });
+            });
+        });
+
+        // Newsletter
+        document.getElementById('newsletterForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const btn = this.querySelector('button');
+            btn.textContent = 'Subscribed!';
+            btn.style.background = '#27ae60';
+            this.querySelector('input').value = '';
+            setTimeout(() => { btn.textContent = 'Subscribe'; btn.style.background = ''; }, 3000);
+        });
+    </script>
+    <script src="js/firebase-init.js"></script>
+    <script>
+        loadData();
+        
+        // Update cart count function
+        function updateCartCountDisplay() {
+            const savedCart = JSON.parse(localStorage.getItem('almirah_cart')) || [];
+            const totalQty = savedCart.reduce((sum, item) => sum + (item.quantity || 1), 0);
+            document.getElementById('cartCount').textContent = totalQty;
+        }
+        window.updateCartCount = updateCartCountDisplay;
+        updateCartCountDisplay();
+    </script>
+    <script src="js/script.js"></script>
+</body>
+</html>
